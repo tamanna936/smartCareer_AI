@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<small>RESUME INTELLIGENCE</small><h1>Analyze your resume</h1><p>Upload a PDF or DOCX file. Maximum size: 5 MB.</p>
+<form class="panel upload" method="post" enctype="multipart/form-data"><input type="file" name="resume" accept=".pdf,.docx" required><button class="btn">Analyze resume →</button><p class="muted">Your resume and extracted text are stored locally for analysis history.</p></form>
+{% if result %}<section class="panel"><div class="heading"><h2>{{result.filename}}</h2><div class="score">{{result.score}}/100</div></div><p class="muted">Project heuristic score only—not an official ATS score.</p>
+<h3>Detected skills</h3><div class="chips">{% for s in result.skills %}<span>{{s}}</span>{% else %}No known skills detected.{% endfor %}</div>
+<h3>Skills overview</h3>{% if result.skills %}<div class="chart-wrap"><canvas id="skillsChart"></canvas></div><p class="muted">This chart shows detected skill keywords, not actual proficiency.</p>{% else %}<p>No skills detected to chart.</p>{% endif %}
+<h3>Resume improvement suggestions</h3>{% for t in result.tips %}<p>• {{t}}</p>{% else %}<p>Basic checks look good. Tailor the resume to each role.</p>{% endfor %}
+<h3>Skills to consider developing</h3><div class="chips">{% for s in result.missing %}<span class="missing">{{s}}</span>{% else %}No obvious gaps in top matches.{% endfor %}</div>
+<h3>Top 20 job matches</h3>{% for j in result.jobs %}<div class="line"><div><b>{{j.title}}</b><small>{{j.company}} · {{j.location}}</small></div><strong>{{j.match}}%</strong></div>{% endfor %}</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
+const labels={{result.skill_labels|tojson}}, values={{result.skill_values|tojson}};
+if(labels.length){new Chart(document.getElementById('skillsChart'),{type:'bar',data:{labels:labels,datasets:[{label:'Detected',data:values,backgroundColor:'#7668e8',borderRadius:7}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:1,ticks:{stepSize:1}},y:{grid:{display:false}}}}});}
+</script>{% endif %}{% endblock %}
